@@ -22,6 +22,10 @@ dependencies = [
     "python-dotenv>=1.1.1",
 ]
 
+[project.urls]
+Repository = "https://github.com/datalab-to/chandra"
+Community = "https://www.datalab.to/community?utm_source=pypi-chandra-ocr&utm_medium=project-urls"
+
 [project.optional-dependencies]
 hf = [
     "torch>=2.8.0",
