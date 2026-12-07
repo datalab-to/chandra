@@ -1,0 +1,43 @@
+# CPU tests on GitHub-hosted runners, for every pull request (including forks) and every push
+# to master. A fork's run gets a read-only token and no secrets, so never add secrets or
+# a self-hosted runner here; GPU tests belong in gpu.yml.
+#
+# tests/unit mocks the model and needs no GPU or network; tests/integration runs in gpu.yml.
+name: Unit tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: |
+          uv python install 3.11
+          uv sync --frozen --group dev
+
+      - name: Run tests
+        run: uv run pytest tests/unit
