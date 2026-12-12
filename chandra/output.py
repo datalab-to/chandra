@@ -4,7 +4,7 @@ import hashlib
 import re
 
 from PIL import Image
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString
 from markdownify import MarkdownConverter, re_whitespace
 
 from chandra.settings import settings
@@ -102,6 +102,17 @@ def parse_html(
             if img:
                 img["src"] = img_src
                 image_idx += 1
+
+                # The model can emit a plain description directly after the image.
+                # Leave comments, nested images and existing formatting alone.
+                description = img.next_sibling
+                if (
+                    img.parent is div
+                    and type(description) is NavigableString
+                    and description.next_sibling is None
+                    and description.strip()
+                ):
+                    description.wrap(soup.new_tag("p"))
             else:
                 img = BeautifulSoup(f"<img src='{img_src}'/>", "html.parser")
                 div.append(img)
