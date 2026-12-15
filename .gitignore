@@ -1,6 +1,7 @@
 local.env
 experiments
-.claude
+.claude/*
+!.claude/skills
 .DS_Store
 
 # Byte-compiled / optimized / DLL files

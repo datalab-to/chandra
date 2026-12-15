@@ -1,6 +1,6 @@
 # Full 90-Language Benchmark
 
-This is a comprehensive multilingual evaluation covering 90 languages, comparing Chandra 2 against Gemini 2.5 Flash. The average scores are lower than the [43-language benchmark](README.md#multilingual-benchmark-table) because this includes many lower-resource languages.
+This is a comprehensive multilingual evaluation covering 90 languages, comparing Chandra 2 against Gemini 2.5 Flash. The average scores are lower than the [43-language benchmark](docs/benchmarks.md#multilingual) because this includes many lower-resource languages.
 
 ## Overall Scores
 
