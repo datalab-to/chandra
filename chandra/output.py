@@ -176,8 +176,7 @@ class Markdownify(MarkdownConverter):
         return super().convert_li(el, text, parent_tags)
 
     def convert_a(self, el, text, parent_tags):
-        text = self.escape(text)
-        # Escape brackets and parentheses in text
+        # process_text already escaped the text nodes. Only escape link delimiters here.
         text = re.sub(r"([\[\]()])", r"\\\1", text)
         return super().convert_a(el, text, parent_tags)
 
