@@ -55,14 +55,26 @@ def save_merged_output(
     total_tokens = 0
     total_chunks = 0
     total_images = 0
+    saved_image_names = set()
 
     for page_num, result in enumerate(results):
         if page_num > 0 and paginate_output:
             all_markdown.append(f"\n\n{page_num}" + "-" * 48 + "\n\n")
             all_html.append(f"\n\n<!-- Page {page_num + 1} -->\n\n")
 
-        all_markdown.append(result.markdown)
-        all_html.append(result.html)
+        markdown, html = result.markdown, result.html
+        if save_images and result.images:
+            for img_name, pil_image in result.images.items():
+                safe_img_name = os.path.basename(img_name)
+                if safe_img_name in saved_image_names:
+                    safe_img_name = f"page_{page_num + 1}_{safe_img_name}"
+                    markdown = markdown.replace(f"]({img_name}", f"]({safe_img_name}")
+                    html = html.replace(f'src="{img_name}"', f'src="{safe_img_name}"')
+                pil_image.save(file_output_dir / safe_img_name)
+                saved_image_names.add(safe_img_name)
+
+        all_markdown.append(markdown)
+        all_html.append(html)
 
         if not paginate_output and page_num < len(results) - 1:
             all_markdown.append("\n\n")
@@ -88,12 +100,6 @@ def save_merged_output(
                 "chunks": result.chunks,
             }
         )
-
-        if save_images and result.images:
-            for img_name, pil_image in result.images.items():
-                safe_img_name = os.path.basename(img_name)
-                img_path = file_output_dir / safe_img_name
-                pil_image.save(img_path)
 
     markdown_path = file_output_dir / f"{safe_name}.md"
     with open(markdown_path, "w", encoding="utf-8") as f:
