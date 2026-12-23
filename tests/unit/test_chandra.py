@@ -139,6 +139,27 @@ def test_parse_html_preserves_block_boundaries_issue_119():
     assert lines[-1] == "Footer Line"
 
 
+@pytest.mark.parametrize("label", ["Image", "Figure"])
+def test_bare_image_description_starts_a_paragraph_issue_138(label):
+    raw = (
+        f'<div data-label="{label}"><img alt="Peak"/>Rock &amp; snow.</div>'
+        '<div data-label="Caption">Mountain range</div>'
+    )
+    name = get_image_name(raw, 1)
+    assert parse_html(raw) == (
+        f'<div><img alt="Peak" src="{name}"/><p>Rock &amp; snow.</p></div>'
+        "<div>Mountain range</div>"
+    )
+    assert parse_markdown(raw) == f"![Peak]({name})\n\nRock & snow.\n\nMountain range"
+    assert parse_markdown(raw, include_images=False) == "Mountain range"
+
+
+@pytest.mark.parametrize("tail", [" ", "<p>Chart</p>", "<!-- note -->"])
+def test_image_without_bare_description_keeps_its_markup(tail):
+    raw = f'<div data-label="Figure"><img/>{tail}</div>'
+    assert parse_html(raw) == f'<div><img src="{get_image_name(raw, 1)}"/>{tail}</div>'
+
+
 def test_ordered_list_does_not_double_number_issue_84():
     raw = (
         '<div data-bbox="[0, 0, 1000, 500]" data-label="List-Group">'
