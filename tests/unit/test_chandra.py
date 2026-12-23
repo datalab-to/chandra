@@ -139,6 +139,11 @@ def test_parse_html_preserves_block_boundaries_issue_119():
     assert lines[-1] == "Footer Line"
 
 
+def test_markdown_link_text_is_escaped_once():
+    raw = '<div data-label="Text"><a href="https://example.org">a_b [v1] $5</a></div>'
+    assert parse_markdown(raw) == r"[a\_b \[v1\] \$5](https://example.org)"
+
+
 def test_ordered_list_does_not_double_number_issue_84():
     raw = (
         '<div data-bbox="[0, 0, 1000, 500]" data-label="List-Group">'
