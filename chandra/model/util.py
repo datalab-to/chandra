@@ -78,33 +78,16 @@ def detect_repeat_token(
     if not predicted_tokens:
         return False
 
-    if cut_from_end > 0:
-        predicted_tokens = predicted_tokens[:-cut_from_end]
-
-    if not predicted_tokens:
-        return False
-
-    for seq_len in range(1, window_size // 2 + 1):
-        # Extract the potential repeating sequence from the end
-        candidate_seq = predicted_tokens[-seq_len:]
-
-        # Inverse scaling: shorter sequences need more repeats
+    end = len(predicted_tokens) - max(0, cut_from_end)
+    for seq_len in range(1, min(window_size // 2, end) + 1):
+        # Only the first repeat beyond the threshold matters for a retry.
         max_repeats = int(base_max_repeats * (1 + scaling_factor / seq_len))
-
-        # Count how many times this sequence appears consecutively at the end
-        repeat_count = 0
-        pos = len(predicted_tokens) - seq_len
-        if pos < 0:
+        required = max_repeats + 1
+        if seq_len * required > end:
             continue
 
-        while pos >= 0:
-            if predicted_tokens[pos : pos + seq_len] == candidate_seq:
-                repeat_count += 1
-                pos -= seq_len
-            else:
-                break
-
-        if repeat_count > max_repeats:
+        candidate = predicted_tokens[end - seq_len : end]
+        if predicted_tokens.endswith(candidate * required, 0, end):
             return True
 
     return False
