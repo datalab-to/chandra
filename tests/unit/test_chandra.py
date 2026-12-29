@@ -176,13 +176,17 @@ def test_parse_layout_and_extract_images():
     img = Image.new("RGB", (400, 200), color=(100, 150, 200))
     raw = (
         '<div data-bbox="[100, 100, 500, 500]" data-label="Image">'
-        "<p>Diagram caption</p></div>"
+        '<p data-bbox="10 20 30 40">Diagram &amp; '
+        '<span data-bbox="20 20 30 40" class="caption">caption</span></p></div>'
         '<div data-bbox="invalid" data-label="Text"><p>Fallback bbox</p></div>'
     )
     layout = parse_layout(raw, img)
     assert len(layout) == 2
     assert layout[0].label == "Image"
     assert layout[0].bbox == [40, 20, 200, 100]
+    assert (
+        layout[0].content == '<p>Diagram &amp; <span class="caption">caption</span></p>'
+    )
     assert layout[1].bbox == [0, 0, 400, 200]
 
     chunks = parse_chunks(raw, img)

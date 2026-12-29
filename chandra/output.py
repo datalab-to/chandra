@@ -277,13 +277,10 @@ def parse_layout(html: str, image: Image.Image, bbox_scale=settings.BBOX_SCALE):
 
         if not label:
             label = "block"
-        content = str(div.decode_contents())
-
-        # Strip nested data-bbox attributes (not needed in open source)
-        content_soup = BeautifulSoup(content, "html.parser")
-        for tag in content_soup.find_all(attrs={"data-bbox": True}):
+        # Strip nested boxes before serializing the block so we only parse the page once.
+        for tag in div.find_all(attrs={"data-bbox": True}):
             del tag["data-bbox"]
-        content = str(content_soup)
+        content = div.decode_contents()
 
         layout_blocks.append(LayoutBlock(bbox=bbox, label=label, content=content))
     return layout_blocks
