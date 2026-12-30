@@ -164,6 +164,8 @@ for page_idx, res in enumerate(results, 1):
 
 For each input file, `chandra` writes a subdirectory with `<filename>.md` (Markdown), `<filename>.html` (HTML), `<filename>_metadata.json` (page info, token count, etc.) and `<filename>_chunks.json` (layout blocks with bounding boxes and labels). Extracted images are saved directly in the output directory. From Python, each result has `markdown`, `html`, `chunks`, `raw`, `images` and `token_count`. Details: [docs/cli.md](docs/cli.md#output).
 
+When converting code blocks to Markdown, Chandra turns `<br>` inside `<pre>` into a newline and keeps any spaces already present before the break.
+
 ### Interactive web viewer
 
 `chandra_app` starts a self-contained web viewer (zero extra dependencies) with bounding-box overlays, live backend switching (`vllm` / `hf`), and Markdown, HTML, layout block, raw token and JSON views. See [docs/cli.md](docs/cli.md#chandra_app).

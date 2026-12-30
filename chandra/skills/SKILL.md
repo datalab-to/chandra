@@ -54,3 +54,5 @@ for page_idx, res in enumerate(results):
     print(f"--- Page {page_idx} ({len(res.chunks)} blocks) ---")
     print(res.markdown)
 ```
+
+When processing Markdown code blocks, keep the original spacing. Chandra converts `<br>` inside `<pre>` to a plain newline, so spaces before the break can be part of the input.

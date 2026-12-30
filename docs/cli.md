@@ -52,6 +52,8 @@ Each processed file creates a subdirectory with:
 - `<filename>_chunks.json` - Layout block chunks with bounding boxes and labels
 - Extracted images are saved directly in the output directory
 
+In Markdown code blocks, `<pre>if x:<br>    y()</pre>` yields `"if x:\n    y()"` between the fences. The converter preserves existing spaces without adding the two trailing spaces used for hard breaks in paragraphs.
+
 ## `chandra_vllm`
 
 For production deployments or batch processing, use the vLLM server:
