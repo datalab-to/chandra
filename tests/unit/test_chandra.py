@@ -139,6 +139,13 @@ def test_parse_html_preserves_block_boundaries_issue_119():
     assert lines[-1] == "Footer Line"
 
 
+def test_markdown_line_breaks_in_preformatted_code_issue_139():
+    raw = '<div data-label="Code"><pre>if x:<br/>    y()</pre></div>'
+    assert parse_markdown(raw) == "```\nif x:\n    y()\n```"
+    assert parse_markdown("<pre><code>a  <br>b</code></pre>") == "```\na  \nb\n```"
+    assert parse_markdown("<p>a<br>b</p>") == "a  \nb"
+
+
 def test_ordered_list_does_not_double_number_issue_84():
     raw = (
         '<div data-bbox="[0, 0, 1000, 500]" data-label="List-Group">'
