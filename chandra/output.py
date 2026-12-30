@@ -162,6 +162,11 @@ class Markdownify(MarkdownConverter):
                 + " "
             )
 
+    def convert_br(self, el, text, parent_tags):
+        if "pre" in parent_tags:
+            return "\n"
+        return super().convert_br(el, text, parent_tags)
+
     def convert_div(self, el, text, parent_tags):
         stripped = text.strip()
         return f"\n\n{stripped}\n\n" if stripped else ""
